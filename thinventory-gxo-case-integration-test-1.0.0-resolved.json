@@ -1,0 +1,444 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "GXO Case Integration - Test",
+    "description": "Operations to create a Thinventory case and retrieve its details.\nUser will request a token from oauth2 endpoint using Thinventory provided client credentials. \nThis will be passed in Authorization Header of subsequent requests.",
+    "contact": {
+      "name": "Carlos Booth",
+      "email": "carlos.booth@thinventory.com"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://bybox--gxotest.sandbox.my.salesforce.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "OAuth token operations"
+    },
+    {
+      "name": "Cases",
+      "description": "Case creation and retrieval operations"
+    }
+  ],
+  "paths": {
+    "/services/oauth2/token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Access Token Request",
+        "description": "Retrieves an OAuth bearer token using the client credentials flow. Use this token in Authorization header of subsequent requests with syntax \"Bearer ###Token Value###\"",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/oauth2_token_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Client Credentials Flow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_200"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/services/data/v65.0/sobjects/case": {
+      "post": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Create Case Request",
+        "description": "Creates a Salesforce Case.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/sobjects_case_body"
+              },
+              "example": {
+                "AccountId": "001Ad00000v07S8IAI",
+                "RecordTypeId": "012Nz000001Q3hdIAC,",
+                "Subject": "Test API Case",
+                "Description": "Case created from Postman",
+                "Origin": "Web - General",
+                "Status": "Awaiting Advisor",
+                "Type": "Engineer Management",
+                "Subtype__c": "New Engineer",
+                "Customer_Engineer_Id__c": "12356",
+                "Engineer_First_Name__c": "Test",
+                "Engineer_Last_Name__c": "Engineer",
+                "Email_Address__c": "test.engineer@test.com",
+                "Mobile_Number__c": "07123456789",
+                "Address__PostalCode__s": "A11BC",
+                "Engineer_Group__c": "OPEX",
+                "OMS_Access__c": "true",
+                "OMS_Proxy_Access__c": "true",
+                "Locker_Required__c": "true"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Case Creation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_201"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AuthorizationHeader": []
+          }
+        ]
+      }
+    },
+    "/services/data/v65.0/sobjects/case/{caseId}": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Retrieve Case Request",
+        "description": "Retrieves the details of a Salesforce Case by Case ID.",
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "path",
+            "description": "Salesforce Case ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve Case Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_200_1"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AuthorizationHeader": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "inline_response_200_1_attributes": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "sobjects_case_body": {
+        "type": "object",
+        "properties": {
+          "AccountId": {
+            "type": "string",
+            "description": "Salesforce account Id of the requesting customer company.\nProvided by Thinventory."
+          },
+          "RecordTypeId": {
+            "type": "string",
+            "description": "Salesforce Case Record Type Id. Determines routing to resolver group.\nProvided by Thinventory."
+          },
+          "Subject": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "Origin": {
+            "type": "string"
+          },
+          "Status": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string",
+            "description": "'Engineer Management' for Engineer creation / update. "
+          },
+          "Subtype__c": {
+            "type": "string",
+            "description": "'New Engineer','Cancel Engineer','Update Engineer Details'"
+          },
+          "Customer_Engineer_Id__c": {
+            "type": "string"
+          },
+          "Engineer_First_Name__c": {
+            "type": "string"
+          },
+          "Engineer_Last_Name__c": {
+            "type": "string"
+          },
+          "Email_Address__c": {
+            "type": "string",
+            "format": "email"
+          },
+          "Mobile_Number__c": {
+            "type": "string"
+          },
+          "Address__PostalCode__s": {
+            "type": "string"
+          },
+          "Engineer_Group__c": {
+            "type": "string"
+          },
+          "OMS_Access__c": {
+            "type": "string"
+          },
+          "OMS_Proxy_Access__c": {
+            "type": "string"
+          },
+          "Locker_Required__c": {
+            "type": "string"
+          }
+        }
+      },
+      "inline_response_201": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {}
+          }
+        }
+      },
+      "inline_response_200_1": {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/inline_response_200_1_attributes"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "IsDeleted": {
+            "type": "boolean"
+          },
+          "MasterRecordId": {
+            "type": "string",
+            "nullable": true
+          },
+          "CaseNumber": {
+            "type": "string"
+          },
+          "AccountId": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string"
+          },
+          "RecordTypeId": {
+            "type": "string"
+          },
+          "Status": {
+            "type": "string"
+          },
+          "Origin": {
+            "type": "string"
+          },
+          "Subject": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "IsClosed": {
+            "type": "boolean"
+          },
+          "IsEscalated": {
+            "type": "boolean"
+          },
+          "HasCommentsUnreadByOwner": {
+            "type": "boolean"
+          },
+          "HasSelfServiceComments": {
+            "type": "boolean"
+          },
+          "CurrencyIsoCode": {
+            "type": "string"
+          },
+          "OwnerId": {
+            "type": "string"
+          },
+          "CreatedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "CreatedById": {
+            "type": "string"
+          },
+          "LastModifiedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastModifiedById": {
+            "type": "string"
+          },
+          "SystemModstamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "LastViewedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastReferencedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Address__PostalCode__s": {
+            "type": "string"
+          },
+          "Email_Address__c": {
+            "type": "string",
+            "format": "email"
+          },
+          "Mobile_Number__c": {
+            "type": "string"
+          },
+          "Subtype__c": {
+            "type": "string"
+          },
+          "Fully_Escalated__c": {
+            "type": "boolean"
+          },
+          "Is_Layout_Overspill_Subtype__c": {
+            "type": "boolean"
+          },
+          "Customer_Engineer_Id__c": {
+            "type": "string"
+          },
+          "Engineer_First_Name__c": {
+            "type": "string"
+          },
+          "Engineer_Group__c": {
+            "type": "string"
+          },
+          "Engineer_Last_Name__c": {
+            "type": "string"
+          },
+          "Locker_Required__c": {
+            "type": "boolean"
+          },
+          "OMS_Access__c": {
+            "type": "boolean"
+          },
+          "OMS_Proxy_Access__c": {
+            "type": "boolean"
+          }
+        }
+      },
+      "inline_response_200": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "instance_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "id": {
+            "type": "string",
+            "format": "uri"
+          },
+          "token_type": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "api_instance_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "oauth2_token_body": {
+        "required": [
+          "client_id",
+          "client_secret",
+          "grant_type"
+        ],
+        "type": "object",
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "description": "Set to client_credentials.",
+            "example": "client_credentials",
+            "enum": [
+              "client_credentials"
+            ],
+            "default": "client_credentials"
+          },
+          "client_id": {
+            "type": "string",
+            "description": "The Thinventory provided consumer key."
+          },
+          "client_secret": {
+            "type": "string",
+            "description": "The Thinventory provided consumer secret."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "AuthorizationHeader": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  }
+}
